@@ -1,0 +1,11 @@
+{
+  "name": "security-authorization-extractor",
+  "description": "Extract security patterns and authorization rules from legacy VB.NET forms",
+  "settings": {
+    "model": "claude-3-5-sonnet-latest",
+    "temperature": 0.1,
+    "maxTokens": 8192
+  },
+  "systemPromptMode": "append"
+}
+

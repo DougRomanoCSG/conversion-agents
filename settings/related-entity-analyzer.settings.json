@@ -1,0 +1,11 @@
+{
+  "name": "related-entity-analyzer",
+  "description": "Extract related entity relationships and management patterns from legacy VB.NET code",
+  "settings": {
+    "model": "claude-3-5-sonnet-latest",
+    "temperature": 0.1,
+    "maxTokens": 8192
+  },
+  "systemPromptMode": "append"
+}
+

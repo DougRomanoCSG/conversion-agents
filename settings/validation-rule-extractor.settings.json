@@ -1,0 +1,11 @@
+{
+  "name": "validation-rule-extractor",
+  "description": "Extract all validation rules from forms and business objects",
+  "settings": {
+    "model": "claude-3-5-sonnet-latest",
+    "temperature": 0.1,
+    "maxTokens": 8192
+  },
+  "systemPromptMode": "append"
+}
+

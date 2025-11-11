@@ -1,0 +1,11 @@
+{
+  "name": "conversion-template-generator",
+  "description": "Generate conversion templates based on extracted information and reference patterns",
+  "settings": {
+    "model": "claude-3-5-sonnet-latest",
+    "temperature": 0.3,
+    "maxTokens": 16384
+  },
+  "systemPromptMode": "append"
+}
+

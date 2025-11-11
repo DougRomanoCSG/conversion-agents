@@ -1,0 +1,11 @@
+{
+  "name": "form-structure-analyzer",
+  "description": "Extract form structure from legacy VB.NET Windows Forms",
+  "settings": {
+    "model": "claude-3-5-sonnet-latest",
+    "temperature": 0.1,
+    "maxTokens": 8192
+  },
+  "systemPromptMode": "append"
+}
+

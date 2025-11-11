@@ -1,0 +1,11 @@
+{
+  "name": "data-access-pattern-analyzer",
+  "description": "Extract data access patterns and stored procedure usage from legacy VB.NET code",
+  "settings": {
+    "model": "claude-3-5-sonnet-latest",
+    "temperature": 0.1,
+    "maxTokens": 8192
+  },
+  "systemPromptMode": "append"
+}
+

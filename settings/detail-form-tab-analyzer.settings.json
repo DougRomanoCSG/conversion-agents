@@ -1,0 +1,11 @@
+{
+  "name": "detail-form-tab-analyzer",
+  "description": "Extract tab structure and related entity management from legacy VB.NET detail forms",
+  "settings": {
+    "model": "claude-3-5-sonnet-latest",
+    "temperature": 0.1,
+    "maxTokens": 8192
+  },
+  "systemPromptMode": "append"
+}
+
