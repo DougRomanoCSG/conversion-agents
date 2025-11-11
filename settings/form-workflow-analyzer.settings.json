@@ -2,7 +2,7 @@
   "name": "form-workflow-analyzer",
   "description": "Extract form workflows and state management patterns from legacy VB.NET forms",
   "settings": {
-    "model": "claude-3-5-sonnet-latest",
+    "model": "claude-sonnet-4-5-20250929",
     "temperature": 0.1,
     "maxTokens": 8192
   },

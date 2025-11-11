@@ -2,7 +2,7 @@
   "name": "conversion-template-generator",
   "description": "Generate conversion templates based on extracted information and reference patterns",
   "settings": {
-    "model": "claude-3-5-sonnet-latest",
+    "model": "claude-sonnet-4-5-20250929",
     "temperature": 0.3,
     "maxTokens": 16384
   },

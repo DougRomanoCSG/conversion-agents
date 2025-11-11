@@ -3,7 +3,7 @@
 import { $ } from "bun";
 import { watch } from "fs";
 import { join, basename } from "path";
-import { readdir, unlink } from "fs/promises";
+import { readdir, unlink, rename } from "fs/promises";
 import { existsSync } from "fs";
 
 const agentsDir = join(process.cwd(), "agents");
@@ -74,14 +74,48 @@ async function compileAllAgents() {
       const agentName = basename(file, ".ts").replace(".tsx", "");
       const filePath = join(agentsDir, file);
       const outputPath = `./bin/${agentName}`;
+      const exePath = process.platform === 'win32' ? `${outputPath}.exe` : outputPath;
 
       console.log(`  Compiling ${agentName}...`);
 
       try {
+        // On Windows, try to delete/rename the old executable first to avoid EPERM errors
+        if (process.platform === 'win32' && existsSync(exePath)) {
+          try {
+            // Try to delete the old executable
+            await unlink(exePath);
+          } catch (deleteError) {
+            // If delete fails (file is locked), try renaming it
+            try {
+              const oldExePath = `${exePath}.old`;
+              await rename(exePath, oldExePath);
+              console.log(`  ℹ Renamed locked executable, will clean up after compilation`);
+            } catch (renameError) {
+              console.warn(`  ⚠ Could not remove old executable ${exePath}, it may be in use`);
+              console.warn(`     You may need to close any running instances of ${agentName}`);
+            }
+          }
+        }
+
         await $`bun build --compile ${filePath} --outfile ${outputPath}`;
         console.log(`  ✓ Compiled ${agentName}`);
+
+        // Clean up old renamed file if it exists
+        if (process.platform === 'win32') {
+          const oldExePath = `${exePath}.old`;
+          if (existsSync(oldExePath)) {
+            try {
+              await unlink(oldExePath);
+            } catch {
+              // Ignore cleanup errors
+            }
+          }
+        }
       } catch (error) {
         console.error(`  ✗ Failed to compile ${agentName}:`, error);
+        if (error instanceof Error && error.message.includes('EPERM')) {
+          console.error(`     The executable may be locked. Try closing any running instances.`);
+        }
       }
     }
 

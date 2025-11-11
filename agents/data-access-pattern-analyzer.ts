@@ -10,6 +10,8 @@
 
 import { parseArgs } from "node:util";
 import { spawn } from "bun";
+import { readFile } from "fs/promises";
+import { resolve } from "path";
 import type { ClaudeFlags } from "../lib/claude-flags.types";
 import { buildClaudeFlags, getPositionals, parsedArgs } from "../lib/flags";
 import { resolveClaudeCommand } from "../lib/claude";
@@ -74,12 +76,48 @@ async function main() {
 	const listClassPath = positionals[0];
 	const businessObjectPath = positionals[1];
 
+	// Resolve file paths relative to current working directory
+	const resolvedListClassPath = resolve(process.cwd(), listClassPath);
+	let resolvedBusinessObjectPath: string | undefined;
+	if (businessObjectPath) {
+		resolvedBusinessObjectPath = resolve(process.cwd(), businessObjectPath);
+	}
+
+	// Read file contents
+	let listClassContent: string;
+	try {
+		listClassContent = await readFile(resolvedListClassPath, "utf-8");
+	} catch (error) {
+		console.error(`Error reading list class file ${listClassPath}:`, error instanceof Error ? error.message : error);
+		process.exit(1);
+	}
+
+	let businessObjectContent: string | undefined;
+	if (resolvedBusinessObjectPath) {
+		try {
+			businessObjectContent = await readFile(resolvedBusinessObjectPath, "utf-8");
+		} catch (error) {
+			console.error(`Error reading business object file ${businessObjectPath}:`, error instanceof Error ? error.message : error);
+			process.exit(1);
+		}
+	}
+
+	// Build the prompt with file contents
 	const promptParts = [
 		`Analyze data access patterns in: ${listClassPath}`,
+		"\nList class code:",
+		"```vb",
+		listClassContent,
+		"```",
 	];
 	
-	if (businessObjectPath) {
-		promptParts.push(`Business object: ${businessObjectPath}`);
+	if (businessObjectContent) {
+		promptParts.push(
+			`\nBusiness object: ${businessObjectPath}`,
+			"```vb",
+			businessObjectContent,
+			"```",
+		);
 	}
 
 	promptParts.push(

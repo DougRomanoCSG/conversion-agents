@@ -10,6 +10,8 @@
 
 import { parseArgs } from "node:util";
 import { spawn } from "bun";
+import { readFile } from "fs/promises";
+import { resolve } from "path";
 import type { ClaudeFlags } from "../lib/claude-flags.types";
 import { buildClaudeFlags, getPositionals, parsedArgs } from "../lib/flags";
 import { resolveClaudeCommand } from "../lib/claude";
@@ -74,12 +76,48 @@ async function main() {
 	const businessObjectPath = positionals[0];
 	const baseClassPath = positionals[1];
 
+	// Resolve file paths relative to current working directory
+	const resolvedBusinessObjectPath = resolve(process.cwd(), businessObjectPath);
+	let resolvedBaseClassPath: string | undefined;
+	if (baseClassPath) {
+		resolvedBaseClassPath = resolve(process.cwd(), baseClassPath);
+	}
+
+	// Read file contents
+	let businessObjectContent: string;
+	try {
+		businessObjectContent = await readFile(resolvedBusinessObjectPath, "utf-8");
+	} catch (error) {
+		console.error(`Error reading business object file ${businessObjectPath}:`, error instanceof Error ? error.message : error);
+		process.exit(1);
+	}
+
+	let baseClassContent: string | undefined;
+	if (resolvedBaseClassPath) {
+		try {
+			baseClassContent = await readFile(resolvedBaseClassPath, "utf-8");
+		} catch (error) {
+			console.error(`Error reading base class file ${baseClassPath}:`, error instanceof Error ? error.message : error);
+			process.exit(1);
+		}
+	}
+
+	// Build the prompt with file contents
 	const promptParts = [
 		`Extract business logic from: ${businessObjectPath}`,
+		"\nBusiness object code:",
+		"```vb",
+		businessObjectContent,
+		"```",
 	];
 	
-	if (baseClassPath) {
-		promptParts.push(`Base class: ${baseClassPath}`);
+	if (baseClassContent) {
+		promptParts.push(
+			`\nBase class: ${baseClassPath}`,
+			"```vb",
+			baseClassContent,
+			"```",
+		);
 	}
 
 	promptParts.push(

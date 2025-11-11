@@ -2,7 +2,7 @@
   "name": "ui-component-mapper",
   "description": "Map legacy Windows Forms controls to modern Bootstrap/MVC equivalents",
   "settings": {
-    "model": "claude-3-5-sonnet-latest",
+    "model": "claude-sonnet-4-5-20250929",
     "temperature": 0.2,
     "maxTokens": 8192
   },

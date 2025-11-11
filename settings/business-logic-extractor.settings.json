@@ -2,7 +2,7 @@
   "name": "business-logic-extractor",
   "description": "Extract business rules and validation logic from legacy VB.NET business objects",
   "settings": {
-    "model": "claude-3-5-sonnet-latest",
+    "model": "claude-sonnet-4-5-20250929",
     "temperature": 0.1,
     "maxTokens": 8192
   },
