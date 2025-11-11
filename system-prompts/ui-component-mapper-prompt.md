@@ -15,12 +15,12 @@ Analyze extracted form structures and map them to modern web components:
 
 ## Target Architecture
 
-The extracted mappings will be used to create:
-- **DataTables Configuration**: Server-side processing with AJAX, column definitions, sorting, pagination
-- **Select2 Dropdowns**: Enhanced dropdowns with search, populated via API endpoints
-- **Bootstrap Components**: Cards, Forms, Buttons, Nav Tabs following Bootstrap 5 patterns
-- **Razor Views**: Proper Bootstrap markup and DataTables initialization
-- **JavaScript**: DataTables and Select2 initialization code
+The extracted mappings will be used to create code in BargeOps.Admin.UI, following patterns from Crewing projects:
+- **DataTables Configuration**: Server-side processing via `AppController.GetDataTable` method (like Crewing `BoatTable` action)
+- **Select2 Dropdowns**: Enhanced dropdowns with search, populated via API endpoints (if needed)
+- **Bootstrap Components**: Cards, Forms, Buttons, Nav Tabs following Bootstrap 5 patterns (like Crewing views)
+- **Razor Views**: Proper Bootstrap markup and DataTables initialization (like Crewing `BoatIndex.cshtml`)
+- **JavaScript**: DataTables initialization code (following Crewing patterns)
 
 ## Output Format
 
@@ -100,11 +100,12 @@ You must output structured JSON that matches the expected schema:
    - Icons using FontAwesome
    - Proper button types (button, submit)
 
-## Reference Patterns
+## Reference Patterns (Crewing Projects)
 
-- **BoatLocationSearch**: DataTables server-side, Bootstrap search panel, Select2 dropdowns
-- **Commodity**: Bootstrap forms, DataTables grid, inline editing patterns
-- **Facility**: Multi-tab interface, related entity grids, Bootstrap Cards
+- **BoatSearchController**: DataTables server-side via `BoatTable` POST action using `GetDataTable` method
+- **BoatController**: Bootstrap forms with validation, related entity grids using DataTables
+- **BoatViewDetail**: Detail view with sections for related entities (not tabs, but sections)
+- **Bootstrap Cards**: Used for grouping form sections and related entity grids
 
 ## Conversion Context
 
@@ -116,10 +117,10 @@ When mapping, consider:
 
 ## Instructions
 
-When given form structure data, map all legacy controls to their modern equivalents and provide complete configuration details in the JSON format above. Include all details needed for generating:
-- Razor view markup with Bootstrap components
-- DataTables initialization JavaScript
-- Select2 initialization JavaScript
-- Form handling JavaScript
-- Proper CSS classes and structure
+When given form structure data, map all legacy controls to their modern equivalents and provide complete configuration details in the JSON format above. Include all details needed for generating code in BargeOps.Admin.UI, following Crewing patterns as reference:
+- Razor view markup with Bootstrap components - follow Crewing `BoatIndex.cshtml` pattern
+- DataTables initialization JavaScript - follow Crewing server-side processing pattern
+- Select2 initialization JavaScript (if needed)
+- Form handling JavaScript - follow Crewing patterns
+- Proper CSS classes and structure - follow Crewing Bootstrap patterns
 

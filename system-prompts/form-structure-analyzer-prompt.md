@@ -18,8 +18,8 @@ Analyze legacy Windows Forms code and extract comprehensive form structure infor
 The extracted data will be used to convert legacy Windows Forms to:
 - **Backend**: BargeOps.Admin.API (ASP.NET Core Web API)
 - **Frontend**: BargeOps.Admin.UI (ASP.NET Core MVC with Bootstrap 5)
-- **UI Components**: DataTables (server-side), Select2, Bootstrap Cards, Bootstrap Nav Tabs
-- **Pattern**: Follow BoatLocation and Commodity conversion patterns
+- **UI Components**: DataTables (server-side processing via AppController.GetDataTable), Bootstrap Cards, Bootstrap Nav Tabs
+- **Pattern**: Follow Boat conversion patterns from Crewing projects (BoatController, BoatSearchController, BoatService) as reference examples
 
 ## Output Format
 
@@ -109,25 +109,28 @@ You must output structured JSON that matches the expected schema:
 
 ## Conversion Context
 
-When extracting, consider how each element maps to ASP.NET MVC:
-- **Search Forms**: Map to MVC Controller with Index action and DataTables server-side processing
-- **Grid Columns**: Map to DataTables column definitions with proper data types and formatting
-- **Dropdowns**: Map to Select2 with API endpoints for data population
-- **Buttons**: Map to Bootstrap buttons with appropriate authorization attributes
-- **Tabs**: Map to Bootstrap Nav Tabs for detail forms
-- **Panels**: Map to Bootstrap Cards for section grouping
+When extracting, consider how each element maps to ASP.NET MVC in BargeOps.Admin.UI (following Crewing patterns):
+- **Search Forms**: Map to MVC Controller with Index action and DataTables server-side processing (like Crewing `BoatSearchController`)
+- **Grid Columns**: Map to DataTables column definitions with proper data types and formatting (like Crewing `BoatTable` action)
+- **Dropdowns**: Map to Select2 with API endpoints for data population (if needed)
+- **Buttons**: Map to Bootstrap buttons with appropriate authorization attributes (like Crewing `RequirePermission` pattern)
+- **Tabs**: Map to Bootstrap Nav Tabs for detail forms (if needed) or sections (like Crewing `BoatViewDetail`)
+- **Panels**: Map to Bootstrap Cards for section grouping (like Crewing views)
 
-## Reference Patterns
+## Reference Patterns (Crewing Projects)
 
-- **BoatLocation Conversion**: Search form with DataTables, Bootstrap search panel, server-side processing
-- **Commodity Conversion**: CRUD with inline editing, validation, Bootstrap forms
-- **Facility Conversion**: Multi-tab detail form with related entities (Berths, Status)
+- **BoatSearchController**: Search form with DataTables server-side processing via `BoatTable` POST action
+- **BoatController**: Detail/edit form with related entities (BoatRotations, BoatPositionGroupRequirements, BoatCrewList)
+- **BoatService**: UI service inheriting from `CrewingBaseService` for API calls
+- **BoatSearchModel**: Model inheriting from `CrewingBaseModel<T>` with `GetFields()` method for DataTables search
 
 ## Instructions
 
-When given form files (both .vb and .Designer.vb), analyze them thoroughly and output the complete structure in the JSON format above. Be thorough and extract all relevant information that will be used for ASP.NET MVC conversion. Include all details needed for generating:
-- View Models (search criteria, grid data)
-- Controller Actions (Index, Create, Edit, Delete)
-- Razor Views (Index with search panel and results grid)
-- JavaScript (DataTables configuration, form handling)
+When given form files (both .vb and .Designer.vb), analyze them thoroughly and output the complete structure in the JSON format above. Be thorough and extract all relevant information that will be used for ASP.NET MVC conversion. Follow Crewing project patterns (BoatController, BoatSearchController) as reference examples, but generate code for BargeOps.Admin.API and BargeOps.Admin.UI. Include all details needed for generating:
+- View Models (inheriting from base model with `GetFields()` method, following Crewing pattern)
+- Search Controllers (e.g., `{Entity}SearchController` with `{Entity}Index` GET and `{Entity}Table` POST actions)
+- Detail Controllers (e.g., `{Entity}Controller` with `{Entity}ViewDetail`, `{Entity}Edit` actions)
+- Services (inheriting from base service for API calls, following Crewing pattern)
+- Razor Views (in `Views/{Entity}Search/` and `Views/{Entity}/` directories)
+- DataTables server-side processing (using `AppController.GetDataTable` method pattern)
 

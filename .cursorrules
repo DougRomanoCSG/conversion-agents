@@ -1,218 +1,120 @@
-# Conversion Agents - Cursor Rules
+# Conversion Agents Usage Guide
 
-## Project Overview
+This guide shows how to use the conversion agents from within BargeOps.Admin.API and BargeOps.Admin.UI projects.
 
-This is a TypeScript/Bun project that provides specialized agents for extracting and analyzing legacy VB.NET Windows Forms code for conversion to modern ASP.NET Core MVC applications. The project uses Claude CLI to perform code analysis and extraction.
+## Setup
 
-## Technology Stack
+1. Ensure conversion-agents project is available at: `C:/source/agents/conversion-agents`
+2. Navigate to your Admin project: `cd C:/source/BargeOps/BargeOps.Admin.API` or `BargeOps.Admin.UI`
+3. Create analysis directory: `mkdir -p .claude/analysis`
 
-- **Runtime**: Bun (JavaScript/TypeScript runtime)
-- **Language**: TypeScript with ESNext features
-- **Linter/Formatter**: Biome
-- **CLI Integration**: Claude CLI (@anthropic-ai/claude-code)
-- **Target Platform**: Cross-platform (Windows, macOS, Linux)
+## Example: Converting Facility Forms
 
-## Code Style & Conventions
+### Quick Start Script
 
-### TypeScript
+Create `convert-facility.ps1` in your Admin project root:
 
-- Use TypeScript strict mode
-- Prefer `import`/`export` ES modules syntax
-- Use type annotations for function parameters and return types
-- Use `async`/`await` for asynchronous operations
-- Prefer `const` over `let`, avoid `var`
-- Use descriptive variable and function names
-- Follow camelCase for variables and functions
-- Use PascalCase for types, interfaces, and classes
+```powershell
+# Set paths
+$ONSHORE_PATH = "C:/source/OnShore"
+$AGENTS_PATH = "C:/source/agents/conversion-agents"
+$ANALYSIS_PATH = ".claude/analysis"
 
-### File Organization
+# Create directories
+New-Item -ItemType Directory -Force -Path $ANALYSIS_PATH | Out-Null
+New-Item -ItemType Directory -Force -Path ".claude/conversion-plan" | Out-Null
 
-- Agent files go in `agents/` directory
-- Shared utilities go in `lib/` directory
-- Build scripts go in `scripts/` directory
-- Settings files (JSON) go in `settings/` directory
-- System prompts (Markdown) go in `system-prompts/` directory
-- Compiled binaries go in `bin/` directory (generated)
+Write-Host "Step 1: Analyzing form structure..." -ForegroundColor Green
+& bun run "$AGENTS_PATH/agents/form-structure-analyzer.ts" `
+  "$ONSHORE_PATH/apps/Onshore/Forms/frmFacilitySearch.vb" `
+  "$ONSHORE_PATH/apps/Onshore/Forms/frmFacilitySearch.Designer.vb" `
+  --json | Out-File -FilePath "$ANALYSIS_PATH/facility-search-structure.json" -Encoding utf8
 
-### Agent Development Pattern
+Write-Host "Step 2: Extracting business logic..." -ForegroundColor Green
+& bun run "$AGENTS_PATH/agents/business-logic-extractor.ts" `
+  "$ONSHORE_PATH/apps/Onshore.BusinessLogic/Business Objects/FacilityLocation.vb" `
+  "$ONSHORE_PATH/apps/Onshore.BusinessLogic/Business Objects/Location.vb" `
+  | Out-File -FilePath "$ANALYSIS_PATH/facility-business-logic.json" -Encoding utf8
 
-All agents follow this structure:
+Write-Host "Step 3: Analyzing data access..." -ForegroundColor Green
+& bun run "$AGENTS_PATH/agents/data-access-pattern-analyzer.ts" `
+  "$ONSHORE_PATH/apps/Onshore.BusinessLogic/Lists/FacilityLocationSearch.vb" `
+  "$ONSHORE_PATH/apps/Onshore.BusinessLogic/Business Objects/FacilityLocation.vb" `
+  | Out-File -FilePath "$ANALYSIS_PATH/facility-data-access.json" -Encoding utf8
 
-1. **Shebang**: `#!/usr/bin/env -S bun run`
-2. **File header**: JSDoc comment with agent name, description, usage, and options
-3. **Imports**: Standard library, Bun APIs, project utilities
-4. **Path resolution**: `resolvePath()` function for project root
-5. **Argument parsing**: Using `node:util` `parseArgs`
-6. **Help function**: `showHelp()` for usage information
-7. **Main function**: Async function that:
-   - Validates arguments
-   - Reads file contents (if needed)
-   - Builds prompt with file contents
-   - Spawns Claude CLI with proper flags
-   - Handles cleanup and exit
+Write-Host "Step 4: Extracting security patterns..." -ForegroundColor Green
+& bun run "$AGENTS_PATH/agents/security-authorization-extractor.ts" `
+  "$ONSHORE_PATH/apps/Onshore/Forms/frmFacilitySearch.vb" `
+  | Out-File -FilePath "$ANALYSIS_PATH/facility-security.json" -Encoding utf8
 
-### Windows Compatibility
+Write-Host "Step 5: Analyzing detail form..." -ForegroundColor Green
+& bun run "$AGENTS_PATH/agents/detail-form-tab-analyzer.ts" `
+  "$ONSHORE_PATH/apps/Onshore/Forms/frmFacilityDetail.vb" `
+  "$ONSHORE_PATH/apps/Onshore/Forms/frmFacilityDetail.Designer.vb" `
+  | Out-File -FilePath "$ANALYSIS_PATH/facility-detail-tabs.json" -Encoding utf8
 
-- File paths can use either `/` or `\` - both work
-- Use `resolve(process.cwd(), path)` for path resolution
-- On Windows, use PowerShell piping to avoid stdin raw mode issues
-- Use `resolveClaudeCommand()` to handle Windows `.cmd` files
-- Handle locked executables during compilation (rename and retry)
+Write-Host "Step 6: Analyzing related entities..." -ForegroundColor Green
+& bun run "$AGENTS_PATH/agents/related-entity-analyzer.ts" `
+  "$ONSHORE_PATH/apps/Onshore.BusinessLogic/Business Objects/FacilityLocation.vb" `
+  "$ONSHORE_PATH/apps/Onshore/Forms/frmFacilityDetail.vb" `
+  | Out-File -FilePath "$ANALYSIS_PATH/facility-related-entities.json" -Encoding utf8
 
-### Claude CLI Integration
+Write-Host "Step 7: Extracting validation rules..." -ForegroundColor Green
+& bun run "$AGENTS_PATH/agents/validation-rule-extractor.ts" `
+  "$ONSHORE_PATH/apps/Onshore/Forms/frmFacilitySearch.vb" `
+  "$ONSHORE_PATH/apps/Onshore.BusinessLogic/Business Objects/FacilityLocation.vb" `
+  | Out-File -FilePath "$ANALYSIS_PATH/facility-validation.json" -Encoding utf8
 
-- Always use `resolveClaudeCommand()` to get the correct command path
-- Use `buildClaudeFlags()` to construct command-line flags
-- For large prompts, write to temp file and pipe via PowerShell on Windows
-- Use `--print` flag for non-interactive mode
-- Set `CI=true` and `FORCE_COLOR=0` environment variables to disable interactive features
-- Clean up temporary files after use
+Write-Host "Step 8: Analyzing workflows..." -ForegroundColor Green
+& bun run "$AGENTS_PATH/agents/form-workflow-analyzer.ts" `
+  "$ONSHORE_PATH/apps/Onshore/Forms/frmFacilitySearch.vb" `
+  | Out-File -FilePath "$ANALYSIS_PATH/facility-workflow.json" -Encoding utf8
 
-### Error Handling
+Write-Host "Step 9: Mapping UI components..." -ForegroundColor Green
+& bun run "$AGENTS_PATH/agents/ui-component-mapper.ts" `
+  "$ANALYSIS_PATH/facility-search-structure.json" `
+  | Out-File -FilePath "$ANALYSIS_PATH/facility-ui-mapping.json" -Encoding utf8
 
-- Use try/catch blocks for file operations
-- Provide clear error messages with context
-- Exit with appropriate exit codes (0 for success, 1 for errors)
-- Clean up resources (temp files, processes) on errors
+Write-Host "Step 10: Generating conversion plan..." -ForegroundColor Green
+& bun run "$AGENTS_PATH/agents/conversion-template-generator.ts" `
+  "$ANALYSIS_PATH" `
+  Boat `
+  | Out-File -FilePath ".claude/conversion-plan/FacilityConversion.md" -Encoding utf8
 
-### Code Examples
-
-**Reading files:**
-```typescript
-import { readFile } from "fs/promises";
-import { resolve } from "path";
-
-const resolvedPath = resolve(process.cwd(), filePath);
-const content = await readFile(resolvedPath, "utf-8");
+Write-Host "`nConversion analysis complete!" -ForegroundColor Green
+Write-Host "Review: .claude/conversion-plan/FacilityConversion.md" -ForegroundColor Cyan
 ```
 
-**Spawning Claude CLI on Windows:**
-```typescript
-import { resolveClaudeCommand } from "../lib/claude";
-import { writeFile, unlink } from "fs/promises";
-import { join } from "path";
-import { tmpdir } from "os";
-import { randomUUID } from "crypto";
-import { spawn } from "node:child_process";
+### Running the Script
 
-// Write prompt to temp file
-const promptFile = join(tmpdir(), `prompt-${randomUUID()}.txt`);
-await writeFile(promptFile, fullPrompt, "utf-8");
-
-// Use PowerShell piping
-const claudeCmd = await resolveClaudeCommand();
-const flagsStr = flags.map(f => f.replace(/"/g, '`"')).join(" ");
-const psCommand = `Get-Content -Raw "${promptFile.replace(/\\/g, '\\\\')}" | & "${claudeCmd}" ${flagsStr}`;
-
-const child = spawn("powershell.exe", ["-NoProfile", "-Command", psCommand], {
-  stdio: ["ignore", "inherit", "inherit"],
-  env: { ...process.env, CLAUDE_PROJECT_DIR: projectRoot, CI: "true", FORCE_COLOR: "0" },
-});
+```powershell
+# From Admin.API or Admin.UI project root
+.\convert-facility.ps1
 ```
 
-## Agent-Specific Guidelines
+## Using the Extracted Data
 
-### Form Structure Analyzer
-- Always read both form and designer files when provided
-- Include file contents in prompt with VB.NET code fences
-- Extract: controls, grids, dropdowns, buttons, tabs, panels, event handlers, validation methods
+After running the agents, you'll have JSON files in `.claude/analysis/` that you can use to generate code.
 
-### Business Logic Extractor
-- Read business object file and optional base class
-- Extract: properties, business rules, validation logic, initialization patterns, CRUD operations
+### Review the Conversion Plan
 
-### Data Access Pattern Analyzer
-- Focus on list/search classes and business objects
-- Extract: stored procedures, parameters, result columns, data formatting, CRUD patterns
+Open `.claude/conversion-plan/FacilityConversion.md` to see:
+- Complete conversion plan with phases
+- Code templates for all layers
+- Implementation tasks
 
-### Security & Authorization Extractor
-- Extract from form files only
-- Extract: SubSystem identifiers, permissions, button types, grid actions
+### Generate Code Files
 
-### All Agents
-- Use consistent JSON output format
-- Include file contents in prompts (not just paths)
-- Handle Windows path separators correctly
-- Provide helpful error messages
+Use the extracted JSON and conversion plan to create:
 
-## Testing & Development
+1. **API DTOs** (`Admin.API/src/Admin.Domain/Models/`)
+2. **Infrastructure Models** (`Admin.API/src/Admin.Infrastructure/Models/`)
+3. **Repositories** (`Admin.API/src/Admin.Infrastructure/Repositories/`)
+4. **Services** (`Admin.API/src/Admin.Api/Services/`)
+5. **Controllers** (`Admin.API/src/Admin.Api/Controllers/`)
+6. **UI Models** (`Admin.UI/Models/`)
+7. **UI Services** (`Admin.UI/Services/`)
+8. **UI Controllers** (`Admin.UI/Controllers/`)
+9. **Views** (`Admin.UI/Views/`)
 
-- Use `bun run watch` for auto-compilation during development
-- Use `bun run compile` to compile specific agents
-- Use `bun run lint` to check code style
-- Use `bun run typecheck` to verify TypeScript types
-- Test agents with actual VB.NET files from the target codebase
-
-## Documentation
-
-- Update README.md when adding new agents or changing usage
-- Keep agent help text (`showHelp()`) in sync with README
-- Document Windows-specific behavior
-- Include examples in both README and help text
-
-## Best Practices
-
-1. **File Reading**: Always read file contents and include in prompt, don't just pass paths
-2. **Error Messages**: Be specific about what failed and why
-3. **Cleanup**: Always clean up temporary files, even on errors
-4. **Cross-Platform**: Test on Windows (primary platform) and ensure compatibility
-5. **Type Safety**: Use TypeScript types, avoid `any` when possible
-6. **Async/Await**: Prefer async/await over promises for readability
-7. **Path Handling**: Use `resolve()` for path resolution, handle both path separators
-8. **Process Management**: Properly handle child process cleanup and signals
-
-## Common Patterns
-
-### Argument Parsing
-```typescript
-const args = parseArgs({
-  allowPositionals: true,
-  options: {
-    help: { type: "boolean", short: "h", default: false },
-    // ... other options
-  },
-  strict: false,
-});
-```
-
-### Building Prompts
-```typescript
-const promptParts = [
-  `Analyze: ${filePath}`,
-  "\nCode:",
-  "```vb",
-  fileContent,
-  "```",
-  "\nExtract:",
-  "- Item 1",
-  "- Item 2",
-];
-const fullPrompt = promptParts.join("\n");
-```
-
-### Cleanup Pattern
-```typescript
-const cleanup = async () => {
-  try {
-    await unlink(tempFile);
-  } catch {
-    // Ignore cleanup errors
-  }
-};
-
-process.on("SIGINT", () => {
-  child.kill("SIGTERM");
-  cleanup();
-});
-```
-
-## When Adding New Agents
-
-1. Create agent file in `agents/` directory
-2. Follow the standard agent structure
-3. Create corresponding settings file in `settings/`
-4. Create corresponding system prompt in `system-prompts/`
-5. Update README.md with agent documentation
-6. Test on Windows with actual VB.NET files
-7. Ensure proper error handling and cleanup
-
+All code should follow Crewing project patterns (BoatController, BoatSearchController, etc.) as reference examples.

@@ -13,11 +13,11 @@ Analyze legacy form code and extract:
 
 ## Target Architecture
 
-The extracted data will be used to implement:
-- **API Authorization**: `[Authorize]` attributes on API controllers
-- **MVC Authorization**: `[RequirePermission]` attributes on MVC controllers
-- **Permission Mapping**: Legacy permissions → ASP.NET Core `AuthPermissions` enum values
-- **Access Types**: ReadOnly vs Modify access levels
+The extracted data will be used to implement authorization in BargeOps.Admin.API and BargeOps.Admin.UI, following patterns from Crewing projects:
+- **API Authorization**: `[Authorize]` attributes on API controllers - follow Crewing pattern
+- **MVC Authorization**: `[RequirePermission<AuthPermissions>]` attributes on MVC controllers - follow Crewing pattern
+- **Permission Mapping**: Legacy permissions → ASP.NET Core `AuthPermissions` enum values (in Admin.UI/Enums/)
+- **Access Types**: `PermissionAccessType` enum (`ReadOnly`, `Modify`, `FullControl`) - follow Crewing pattern
 
 ## Output Format
 
@@ -71,19 +71,22 @@ You must output structured JSON that matches the expected schema:
 
 ## Conversion Context
 
-When extracting, consider how permissions map to ASP.NET Core:
-- **Legacy Permission**: `FacilityReadOnly` → `AuthPermissions.Admin.Facility.ReadOnly`
-- **Legacy Permission**: `FacilityModify` → `AuthPermissions.Admin.Facility.Modify`
-- **Button Types**: Map to `[RequirePermission<AuthPermissions>(...)]` attributes
-- **Access Types**: `ReadOnly` vs `Modify` determine which actions are available
+When extracting, consider how permissions map to ASP.NET Core in BargeOps.Admin.UI (following Crewing patterns):
+- **Legacy Permission**: `{Entity}ReadOnly` → `AuthPermissions.{Entity}Management` with `PermissionAccessType.ReadOnly` (in Admin.UI/Enums/AuthPermissions.cs)
+- **Legacy Permission**: `{Entity}Modify` → `AuthPermissions.{Entity}Management` with `PermissionAccessType.Modify`
+- **Button Types**: Map to `[RequirePermission<AuthPermissions>(AuthPermissions.{Entity}, PermissionAccessType.{Access})]` attributes - follow Crewing pattern
+- **Access Types**: `ReadOnly`, `Modify`, `FullControl` determine which actions are available - follow Crewing pattern
+- **AuthPermissions Enum**: Located in `Admin.UI/Enums/AuthPermissions.cs` (create following Crewing pattern)
+- **PermissionAccessType**: Enum from `CsgAuthorization.Core.Enums` with `ReadOnly`, `Modify`, `FullControl` values
 
-## Reference Patterns
+## Reference Patterns (Crewing Projects)
 
-- **BoatLocation**: `[RequirePermission<AuthPermissions>(AuthPermissions.Admin.BoatLocation.ReadOnly)]` for Index
-- **BoatLocation**: `[RequirePermission<AuthPermissions>(AuthPermissions.Admin.BoatLocation.Modify)]` for Create/Edit/Delete
-- **Facility**: Similar pattern with Facility permissions
+- **BoatSearchController**: `[RequirePermission<AuthPermissions>(AuthPermissions.BoatManagement, PermissionAccessType.ReadOnly)]` for Index
+- **BoatController**: `[RequirePermission<AuthPermissions>(AuthPermissions.BoatManagement, PermissionAccessType.Modify)]` for Edit
+- **BoatController**: `[RequirePermission<AuthPermissions>(AuthPermissions.BoatManagement, PermissionAccessType.FullControl)]` for Delete
+- **PermissionAccessType**: Enum with `ReadOnly`, `Modify`, `FullControl` values
 
 ## Instructions
 
-When given form files, analyze them thoroughly and extract all security and authorization patterns in the JSON format above. Include permission names that will map to ASP.NET Core `AuthPermissions` enum values.
+When given form files, analyze them thoroughly and extract all security and authorization patterns in the JSON format above. Include permission names that will map to ASP.NET Core `AuthPermissions` enum values in BargeOps.Admin.UI, following Crewing project patterns as reference examples.
 

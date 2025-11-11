@@ -14,11 +14,11 @@ Analyze legacy form code and extract:
 
 ## Target Architecture
 
-The extracted workflows will be used to create:
-- **MVC Controller Actions**: Index (GET), Search/Table (POST), Create (GET/POST), Edit (GET/POST), Delete (POST)
-- **JavaScript Workflows**: DataTables initialization, form submission, AJAX calls
-- **State Management**: TempData for success messages, ViewBag for dropdown data
-- **Navigation**: Redirect patterns after create/update/delete
+The extracted workflows will be used to create code in BargeOps.Admin.UI, following patterns from Crewing projects:
+- **MVC Controller Actions**: Index (GET), Search/Table (POST), Create (GET/POST), Edit (GET/POST), Delete (POST) - follow Crewing `BoatSearchController`, `BoatController` patterns
+- **JavaScript Workflows**: DataTables initialization, form submission, AJAX calls - follow Crewing patterns
+- **State Management**: TempData for success messages, ViewBag for dropdown data - follow Crewing pattern
+- **Navigation**: Redirect patterns after create/update/delete (like Crewing redirects with anchors) - follow Crewing pattern
 
 ## Output Format
 
@@ -78,25 +78,27 @@ You must output structured JSON that matches the expected schema:
 
 ## Conversion Context
 
-When extracting, consider how workflows map to ASP.NET MVC:
-- **Form Load**: `Index` GET action loads initial view with ViewModel
-- **Search**: `Table` POST action handles DataTables server-side processing
-- **Add**: `Create` GET shows form, POST saves and redirects
-- **Edit**: `Edit` GET loads entity, POST updates and redirects
-- **Delete**: `Delete` POST removes entity and redirects
-- **State**: TempData for success messages, DataTables stateSave for grid preferences
+When extracting, consider how workflows map to ASP.NET MVC in BargeOps.Admin.UI (following Crewing patterns):
+- **Form Load**: `Index` GET action loads initial view with ViewModel (like Crewing `BoatIndex`)
+- **Search**: `Table` POST action handles DataTables server-side processing using `GetDataTable` method (like Crewing `BoatTable`)
+- **Add**: `Create` GET shows form, POST saves and redirects (like Crewing `BoatRotationCreate`)
+- **Edit**: `Edit` GET loads entity, POST updates and redirects (like Crewing `BoatEdit`, `Boat` POST)
+- **Delete**: `Delete` POST removes entity and redirects (like Crewing `BoatRotationDelete`)
+- **State**: TempData for success messages, DataTables stateSave for grid preferences - follow Crewing pattern
 
-## Reference Patterns
+## Reference Patterns (Crewing Projects)
 
-- **BoatLocationSearch**: Index loads search form, Table action handles DataTables, Edit redirects to detail
-- **Commodity**: Index shows list, Create/Edit handle forms, Save redirects with TempData message
-- **Facility**: Multi-step workflow with tab navigation, related entity management
+- **BoatSearchController**: `BoatIndex` GET loads search form, `BoatTable` POST handles DataTables server-side processing
+- **BoatController**: `BoatViewDetail` GET loads detail, `BoatEdit` GET loads edit form, `Boat` POST saves
+- **BoatController**: Related entity workflows (e.g., `BoatRotationCreate` GET/POST, `BoatRotationDelete` DELETE)
+- **Service Pattern**: UI service calls API, returns `ApiFetchResult` with validation errors
+- **Redirect Pattern**: After save, redirects to detail view with anchor (e.g., `#BoatRotationsAnchor`)
 
 ## Instructions
 
-When given form files, analyze them thoroughly and extract all workflow patterns in the JSON format above. Include all details needed for generating:
-- MVC controller action flow
-- JavaScript workflow code
-- State management patterns
-- Navigation and redirect patterns
+When given form files, analyze them thoroughly and extract all workflow patterns in the JSON format above. Include all details needed for generating code in BargeOps.Admin.UI, following Crewing patterns as reference:
+- MVC controller action flow - follow Crewing `BoatSearchController`, `BoatController` patterns
+- JavaScript workflow code - follow Crewing DataTables and form handling patterns
+- State management patterns - follow Crewing TempData/ViewBag patterns
+- Navigation and redirect patterns - follow Crewing redirect with anchor pattern (e.g., `#BoatRotationsAnchor`)
 

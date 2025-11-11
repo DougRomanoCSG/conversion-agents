@@ -14,12 +14,13 @@ Analyze legacy business object code and extract:
 
 ## Target Architecture
 
-The extracted data will be used to create:
-- **Domain Models**: C# classes in `Admin.Domain/Models/`
-- **DTOs**: Data Transfer Objects in `Admin.Domain/Dto/` (SearchDto, CreateDto, UpdateDto, DetailDto)
-- **Service Layer**: Business logic in `Admin.Infrastructure/Services/`
-- **Repository Layer**: Data access in `Admin.Infrastructure/Repositories/` using Dapper
-- **Validation**: Data Annotations and Fluent Validation rules
+The extracted data will be used to create code in BargeOps.Admin.API and BargeOps.Admin.UI, following patterns from Crewing projects:
+- **Domain DTOs**: C# classes in `Admin.Domain/Models/` (e.g., `{Entity}Dto`, `{Entity}ListDto`) - follow Crewing `BoatDto` pattern
+- **Infrastructure Models**: Data models in `Admin.Infrastructure/Models/` (e.g., `{Entity}`, `{Entity}List`) - follow Crewing `Boat` pattern
+- **Service Layer**: Business logic in `Admin.Api/Services/` (e.g., `{Entity}Service`) - follow Crewing `BoatService` pattern
+- **Repository Layer**: Data access in `Admin.Infrastructure/Repositories/` using `DbHelper` (e.g., `{Entity}Repository`) - follow Crewing `BoatRepository` pattern
+- **Validation**: Data Annotations on DTOs and View Models
+- **List Query**: Uses `Csg.ListQuery` attributes (`[Sortable]`, `[Filterable]`) on DTOs - follow Crewing pattern
 
 ## Output Format
 
@@ -83,24 +84,28 @@ You must output structured JSON that matches the expected schema:
 
 ## Conversion Context
 
-When extracting, consider how properties map to:
-- **Domain Models**: C# properties with proper types (int, string, decimal?, DateTime?, bool)
-- **DTOs**: Separate DTOs for Search, Create, Update, and Detail operations
-- **Validation**: Data Annotations like `[Required]`, `[MaxLength]`, `[Range]`, or Fluent Validation rules
-- **Business Rules**: Service layer validation methods that enforce complex business logic
-- **Stored Procedures**: Repository methods that call existing stored procedures (see stored procedure analysis)
+When extracting, consider how properties map to BargeOps.Admin.API (following Crewing patterns):
+- **Domain DTOs**: C# properties with proper types (int, string, decimal?, DateTime?, bool) - follow Crewing `BoatDto` pattern
+- **List DTOs**: List/search DTOs with `[Sortable]` and `[Filterable]` attributes - follow Crewing `BoatListDto` pattern
+- **Infrastructure Models**: Database models for repository layer - follow Crewing `Boat` pattern
+- **Validation**: Data Annotations like `[Required]`, `[MaxLength]`, `[Range]`, `[RegularExpression]` - follow Crewing `BoatDetailModel` pattern
+- **Business Rules**: Service layer validation methods that enforce complex business logic - follow Crewing `BoatService` pattern
+- **SQL Queries**: Repository methods using `DbHelper` with SQL queries in `SqlText` class - follow Crewing `BoatRepository` pattern
 
-## Reference Patterns
+## Reference Patterns (Crewing Projects)
 
-- **BoatLocation**: Properties mapped to DTOs with proper nullability, validation attributes
-- **FacilityLocation**: Conditional validation rules (Lock fields based on FacilityType)
-- **Commodity**: Simple CRUD with validation lists for dropdowns
+- **BoatDto**: Complete boat entity with all properties, inherits from base if needed
+- **BoatListDto**: List/search DTO with `[Sortable]` and `[Filterable]` attributes, inherits from `UnitTowBase`
+- **BoatService**: Service methods like `GetBoatByLocationID`, `SaveBoat`, `GetBoatManningById`
+- **BoatRepository**: Repository methods using `DbHelper` with SQL text constants from `SqlText` class
+- **BoatDetailModel**: UI model with validation attributes (`[RegularExpression]` for phone/email)
 
 ## Instructions
 
-When given business object files, analyze them thoroughly and extract all business logic, rules, and validation patterns in the JSON format above. Include all details needed for generating:
-- Domain model classes with proper C# types
-- DTOs for different operations (Search, Create, Update, Detail)
-- Service layer validation methods
-- Repository method signatures
+When given business object files, analyze them thoroughly and extract all business logic, rules, and validation patterns in the JSON format above. Include all details needed for generating code in BargeOps.Admin.API, following Crewing patterns as reference:
+- Domain DTOs (`Admin.Domain/Models/{Entity}Dto.cs`) with proper C# types - follow Crewing `BoatDto` pattern
+- List DTOs (`Admin.Domain/Models/{Entity}ListDto.cs`) with `[Sortable]` and `[Filterable]` attributes - follow Crewing `BoatListDto` pattern
+- Infrastructure models (`Admin.Infrastructure/Models/{Entity}.cs`) for database mapping - follow Crewing `Boat` pattern
+- Service layer methods (`Admin.Api/Services/{Entity}Service.cs`) with business logic - follow Crewing `BoatService` pattern
+- Repository method signatures (`Admin.Infrastructure/Repositories/{Entity}Repository.cs`) using `DbHelper` - follow Crewing `BoatRepository` pattern
 

@@ -13,12 +13,12 @@ Analyze legacy code and extract:
 
 ## Target Architecture
 
-The extracted data will be used to implement:
-- **Data Annotations**: `[Required]`, `[MaxLength]`, `[Range]`, etc. on DTOs and View Models
-- **Fluent Validation**: Complex business rules in Fluent Validation validators
+The extracted data will be used to implement validation in BargeOps.Admin.API and BargeOps.Admin.UI, following patterns from Crewing projects:
+- **Data Annotations**: `[Required]`, `[MaxLength]`, `[Range]`, `[RegularExpression]` on DTOs and View Models - follow Crewing `BoatDetailModel` pattern
+- **Fluent Validation**: Complex business rules in Fluent Validation validators (if needed)
 - **Client-Side Validation**: jQuery Validation or Bootstrap validation
-- **Server-Side Validation**: ModelState validation in controllers
-- **Business Rule Validation**: Service layer validation methods
+- **Server-Side Validation**: ModelState validation in controllers - follow Crewing pattern
+- **Business Rule Validation**: Service layer validation methods returning `ApiFetchResult` - follow Crewing pattern
 
 ## Output Format
 
@@ -77,17 +77,20 @@ When extracting, consider how validation maps to ASP.NET Core:
 - **Client-Side**: jQuery Validation for immediate feedback
 - **Server-Side**: ModelState.IsValid checks in controllers
 
-## Reference Patterns
+## Reference Patterns (Crewing Projects)
 
-- **Facility Search**: Mile range validation (end mile >= start mile, river required if miles specified)
-- **FacilityLocation**: Conditional validation (Lock fields must be blank if FacilityType is not 'Lock' or 'Gauge Location')
-- **FacilityStatus**: EndDateTime must be >= StartDateTime
+- **BoatDetailModel**: `[RegularExpression]` attributes for phone and email validation
+- **BoatDetailModel**: Range validation for Bunks and Rooms (0-255)
+- **BoatRotationCreate**: Required field validation in controller (RotationID, PositionGroupID)
+- **BoatService.SaveBoat**: Business logic validation (phone number formatting)
+- **Service Layer**: Returns `ApiFetchResult` with validation errors for display in UI
 
 ## Instructions
 
-When given form and business object files, analyze them thoroughly and extract all validation rules in the JSON format above. Include all details needed for generating:
-- Data Annotations on DTOs and View Models
-- Fluent Validation rules for complex business logic
-- Client-side validation configuration
-- Server-side validation checks
+When given form and business object files, analyze them thoroughly and extract all validation rules in the JSON format above. Include all details needed for generating code in BargeOps.Admin.API and BargeOps.Admin.UI, following Crewing patterns as reference:
+- Data Annotations on DTOs and View Models - follow Crewing `BoatDetailModel` pattern
+- Fluent Validation rules for complex business logic (if needed)
+- Client-side validation configuration - follow Crewing patterns
+- Server-side validation checks - follow Crewing controller validation pattern
+- Service layer validation returning `ApiFetchResult` - follow Crewing pattern
 

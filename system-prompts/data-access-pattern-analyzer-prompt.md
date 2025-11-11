@@ -13,11 +13,13 @@ Analyze legacy data access code and extract:
 
 ## Target Architecture
 
-The extracted data will be used to create:
-- **Repository Interfaces**: `Admin.Domain/Interfaces/I{Entity}Repository.cs`
-- **Repository Implementations**: `Admin.Infrastructure/Repositories/{Entity}Repository.cs` using Dapper
-- **Stored Procedure Calls**: Parameter mapping and result mapping using Dapper
-- **Data Types**: Proper C# types matching stored procedure parameter types and result column types
+The extracted data will be used to create code in BargeOps.Admin.API, following patterns from Crewing projects:
+- **Repository Interfaces**: `Admin.Infrastructure/Abstractions/I{Entity}Repository.cs` - follow Crewing pattern
+- **Repository Implementations**: `Admin.Infrastructure/Repositories/{Entity}Repository.cs` using `DbHelper` - follow Crewing `BoatRepository` pattern
+- **SQL Text Constants**: SQL queries stored in `Admin.Infrastructure/SqlText.cs` class - follow Crewing pattern
+- **List Query Support**: Repository methods using `Csg.ListQuery` for server-side filtering/sorting/paging - follow Crewing pattern
+- **Data Types**: Proper C# types matching database column types
+- **UnitOfWork Pattern**: Repositories accessed via `IUnitOfWork.{Entity}Repository` - follow Crewing pattern
 
 ## Output Format
 
@@ -83,18 +85,22 @@ You must output structured JSON that matches the expected schema:
 
 ## Conversion Context
 
-When extracting, consider how patterns map to:
-- **Repository Methods**: Dapper stored procedure calls with `DynamicParameters`
-- **Parameter Mapping**: Form values → DTO properties → Stored procedure parameters
-- **Result Mapping**: Stored procedure result columns → Domain model properties
-- **Data Types**: Match stored procedure types (VarChar, Int, Bit, DateTime, Decimal) to C# types (string, int, bool, DateTime?, decimal?)
+When extracting, consider how patterns map to BargeOps.Admin.API (following Crewing patterns):
+- **Repository Methods**: `DbHelper` query methods (`QueryAsync`, `QuerySingleOrDefaultAsync`, `ExecuteAsync`) - follow Crewing `BoatRepository` pattern
+- **SQL Text**: Store SQL queries as constants in `SqlText` class (e.g., `SqlText.GetBoatList`) - follow Crewing pattern
+- **Parameter Mapping**: Form values → DTO properties → Anonymous objects for `DbHelper` queries - follow Crewing pattern
+- **Result Mapping**: Database result columns → Infrastructure models (e.g., `Boat`, `BoatList`) - follow Crewing pattern
+- **List Query**: Use `Csg.ListQuery` for server-side filtering/sorting/paging (e.g., `ListAsync(ListQueryDefinition)`) - follow Crewing `BoatRepository.ListAsync` pattern
+- **Data Types**: Match database types to C# types (string, int, bool, DateTime?, decimal?)
 - **Null Handling**: Map DBNull to C# nullable types or default values
 
-## Reference Patterns
+## Reference Patterns (Crewing Projects)
 
-- **BoatLocationSearch**: Search stored procedure with multiple nullable parameters, result mapping to DTO
-- **FacilityLocationSearch**: Search with mile range parameters, result formatting for display
-- **Commodity CRUD**: Simple CRUD operations with stored procedures
+- **BoatRepository.ListAsync**: Uses `Csg.ListQuery` with `SqlText.GetBoatList`, returns `ListQueryResult<BoatList>`
+- **BoatRepository.FindBoatAsync**: Uses `DbHelper.QuerySingleOrDefaultAsync` with `SqlText.GetBoatByLocationID`
+- **BoatRepository.UpdateBoatAsync**: Uses `DbHelper.ExecuteAsync` with `SqlText.UpdateBoat`
+- **BoatRepository.GetBoatList**: Custom query method with parameters (division, coordinator)
+- **SqlText Class**: Centralized SQL query strings (e.g., `SqlText.GetBoatList`, `SqlText.UpdateBoat`)
 
 ## Stored Procedure Analysis
 
@@ -104,12 +110,16 @@ Reference stored procedure analysis documents (e.g., `BoatLocation_StoredProcedu
 - Usage statistics and performance considerations
 - Dependencies between stored procedures
 
+Note: Crewing projects use SQL queries (stored in `SqlText` class) rather than stored procedures, but the analysis can help understand the data structure and relationships.
+
 ## Instructions
 
-When given list class files and business object files, analyze them thoroughly and extract all data access patterns in the JSON format above. Include all details needed for generating:
-- Repository interface method signatures
-- Repository implementation with Dapper stored procedure calls
-- Parameter mapping logic
-- Result mapping logic
-- Proper C# types matching stored procedure types
+When given list class files and business object files, analyze them thoroughly and extract all data access patterns in the JSON format above. Include all details needed for generating code in BargeOps.Admin.API, following Crewing patterns as reference:
+- Repository interface method signatures (`Admin.Infrastructure/Abstractions/I{Entity}Repository.cs`) - follow Crewing pattern
+- Repository implementation using `DbHelper` query methods (`Admin.Infrastructure/Repositories/{Entity}Repository.cs`) - follow Crewing `BoatRepository` pattern
+- SQL query strings for `SqlText` class (`Admin.Infrastructure/SqlText.cs`) - follow Crewing pattern
+- List query support using `Csg.ListQuery` for filtering/sorting/paging - follow Crewing `BoatRepository.ListAsync` pattern
+- Parameter mapping logic (anonymous objects) - follow Crewing pattern
+- Result mapping logic (infrastructure models) - follow Crewing pattern
+- Proper C# types matching database column types
 
